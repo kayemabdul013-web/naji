@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple, privacy-safe amount and notes demo form.">
+  <title>Simple Form Demo</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172033; background: #e8f4ff; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; padding: 28px 16px; display: grid; place-items: center; background: linear-gradient(135deg, #d9f0ff, #dff7e9); }
+    main { width: min(100%, 620px); padding: 28px; border-radius: 20px; background: #fff; box-shadow: 0 16px 48px #12334a1c; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 5vw, 2.3rem); }
+    p { line-height: 1.55; color: #506174; }
+    .privacy { padding: 12px 14px; border-radius: 10px; background: #eef8f1; color: #25553a; font-size: .92rem; }
+    label { display: block; margin: 16px 0 6px; font-weight: 650; }
+    input, textarea { width: 100%; padding: 12px; border: 1px solid #c9d5df; border-radius: 9px; font: inherit; }
+    textarea { min-height: 90px; resize: vertical; }
+    .amount { display: flex; gap: 8px; margin: 8px 0; }
+    .amount input { flex: 1; }
+    button { border: 0; border-radius: 9px; padding: 11px 15px; color: #fff; background: #1769aa; font: inherit; font-weight: 650; cursor: pointer; }
+    button:hover { background: #105487; }
+    .secondary { color: #1769aa; background: #eaf4fb; }
+    .secondary:hover { background: #d7eaf7; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    #summary { display: none; margin-top: 22px; padding: 16px; border-radius: 12px; background: #f3f7fa; }
+    #summary h2 { margin: 0 0 10px; font-size: 1.15rem; }
+    #summary ul { margin: 8px 0; padding-left: 22px; }
+    @media (max-width: 480px) { main { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Simple Form Demo</h1>
+    <p>A small browser-only demo for entering amounts and a note.</p>
+    <p class="privacy">Privacy: this page does not send or save your entries. Avoid entering personal, account, or payment information.</p>
+
+    <form id="demoForm">
+      <label for="amount-1">Amounts (optional)</label>
+      <div id="amounts">
+        <div class="amount"><input id="amount-1" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter an amount" aria-label="Amount 1"></div>
+      </div>
+      <button class="secondary" id="addAmount" type="button">+ Add amount</button>
+
+      <label for="note">Note (optional)</label>
+      <textarea id="note" maxlength="500" placeholder="Add a non-sensitive note"></textarea>
+
+      <div class="actions">
+        <button type="submit">Show summary</button>
+        <button class="secondary" id="clear" type="reset">Clear</button>
+      </div>
+    </form>
+
+    <section id="summary" aria-live="polite" aria-labelledby="summaryTitle">
+      <h2 id="summaryTitle">Summary</h2>
+      <div id="summaryContent"></div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('demoForm');
+    const amounts = document.getElementById('amounts');
+    const summary = document.getElementById('summary');
+    const summaryContent = document.getElementById('summaryContent');
+
+    document.getElementById('addAmount').addEventListener('click', () => {
+      const number = amounts.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'amount';
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.step = '0.01';
+      input.inputMode = 'decimal';
+      input.placeholder = 'Enter an amount';
+      input.setAttribute('aria-label', `Amount ${number}`);
+      row.append(input);
+      amounts.append(row);
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      summaryContent.replaceChildren();
+      const values = [...amounts.querySelectorAll('input')].map((input) => input.value).filter(Boolean);
+      const amountList = document.createElement('ul');
+      if (values.length) {
+        values.forEach((value) => {
+          const item = document.createElement('li');
+          item.textContent = value;
+          amountList.append(item);
+        });
+        summaryContent.append(amountList);
+      } else {
+        const empty = document.createElement('p');
+        empty.textContent = 'No amounts entered.';
+        summaryContent.append(empty);
+      }
+      const note = document.getElementById('note').value.trim();
+      if (note) {
+        const noteText = document.createElement('p');
+        noteText.textContent = `Note: ${note}`;
+        summaryContent.append(noteText);
+      }
+      summary.style.display = 'block';
+    });
+
+    document.getElementById('clear').addEventListener('click', () => {
+      while (amounts.children.length > 1) amounts.lastElementChild.remove();
+      summaryContent.replaceChildren();
+      summary.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
